@@ -1,3 +1,4 @@
+import pkg from '../package.json' with {type: 'json'}
 import {chromium} from 'playwright-core'
 import {createServer} from 'node:http'
 import {createServer as httpsServer} from 'node:https'
@@ -14,7 +15,7 @@ const experimental = process.argv.includes('--low-cpu')
 const destination = experimental ? 'dist/experiments/' : 'dist/'
 const build = readFileSync(destination + 'current', 'utf8').trim()
 assert.equal(build.endsWith('-lowcpu1'), experimental)
-const zip = destination + 'tinyasr-streaming-worker-' + build + '.zip'
+const zip = destination + pkg.name + '-' + build + '.zip'
 const hash = sha256(readFileSync(zip))
 assert.equal(readFileSync(zip + '.sha256', 'utf8').split(' ')[0], hash)
 mkdirSync('.work', {recursive: true})

@@ -1,6 +1,6 @@
 <div align="center">
 
-# Speech Worker
+# TinyASR Web Worker
 
 **English** · [Русский](README.ru.md)
 
@@ -8,11 +8,11 @@
 
 ![Web Worker · WebAssembly SIMD · TinyASR](docs/badges.svg)
 
-[🚀 Quick start](#quick-start) · [API v1](docs/PROTOCOL.md) · [Performance](#performance) · [🛠 Development](docs/DEVELOPMENT.md) · [⚖️ GPL-3.0-or-later](LICENSE)
+[🚀 Quick start](#quick-start) · [API v1](docs/PROTOCOL.md) · [Performance](#performance) · [Development](docs/DEVELOPMENT.md) · [⚖️ GPL-3.0-or-later](LICENSE)
 
 </div>
 
-Speech Worker transcribes Russian speech **on the user’s device**. It processes audio as it arrives, so your app can display text while someone is still speaking. Once the model loads, recognition works offline. The worker never sends audio to a server.
+TinyASR Web Worker transcribes Russian speech **on the user’s device**. It processes audio as it arrives, so your app can display text while someone is still speaking. Once the model loads, recognition works offline. The worker never sends audio to a server.
 
 The library is designed for continuous audio streams in desktop browsers, with a target session length of 2–6 hours. Speech recognition runs on a separate thread.
 
@@ -24,7 +24,7 @@ The library is designed for continuous audio streams in desktop browsers, with a
 
 ## Quick start
 
-1. Extract `tinyasr-streaming-worker-<build>.zip`. Copy the entire build directory into your site’s public folder and name it `speech`. If you’re working from source, [build the archive](docs/DEVELOPMENT.md#build) first.
+1. Extract `tinyasr-web-worker-<build>.zip`. Copy the entire build directory into your site’s public folder and name it `speech`. If you’re working from source, [build the archive](docs/DEVELOPMENT.md#build) first.
 2. Place [example.html](docs/example.html) and [recognize.js](docs/recognize.js) alongside the `speech` folder.
 3. Open `example.html` over HTTPS or on `localhost` and select a mono WAV file, such as this [FLEURS sample](tests/fixtures/10011799110630615565.wav).
 
@@ -66,4 +66,4 @@ In two 15-minute tests in Edge on an Intel Core i5-4590, the worker processed al
 
 The [developer guide](docs/DEVELOPMENT.md) covers builds, testing, memory diagnostics and releases.
 
-Speech Worker uses [TinyASR](https://github.com/dkaraush/tinyasr) and is licensed under [GPL-3.0-or-later](LICENSE). See [NOTICES](NOTICES) for model details, credits and local changes.
+TinyASR Web Worker uses [TinyASR](https://github.com/dkaraush/tinyasr) and is licensed under [GPL-3.0-or-later](LICENSE). See [NOTICES](NOTICES) for model details, credits and local changes.

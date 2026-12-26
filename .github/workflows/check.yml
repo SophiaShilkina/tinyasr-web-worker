@@ -1,4 +1,4 @@
-name: Check worker
+name: Check TinyASR Web Worker
 on:
   push:
   pull_request:
@@ -33,7 +33,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: worker-candidate
+          name: tinyasr-web-worker-candidate
           if-no-files-found: warn
           path: |
             dist/*.zip

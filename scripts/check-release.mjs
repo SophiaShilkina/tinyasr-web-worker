@@ -1,9 +1,10 @@
+import pkg from '../package.json' with {type: 'json'}
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {sha256} from './upstream.mjs'
 
 const build = readFileSync('dist/current', 'utf8').trim()
-const hash = sha256(readFileSync('dist/tinyasr-streaming-worker-' + build + '.zip'))
+const hash = sha256(readFileSync('dist/' + pkg.name + '-' + build + '.zip'))
 
 function verified(mode, profile = false) {
     const name = mode + (profile ? '-profile' : '') + '-' + build

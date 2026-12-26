@@ -1,4 +1,4 @@
-# Speech Worker test results
+# TinyASR Web Worker test results
 
 **English** · [Русский](README.ru.md)
 

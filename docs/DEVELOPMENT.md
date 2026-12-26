@@ -1,4 +1,4 @@
-# Developing Speech Worker
+# Developing TinyASR Web Worker
 
 **English** · [Русский](DEVELOPMENT.ru.md)
 
@@ -74,4 +74,4 @@ Run P01–P13, browser tests and a two-hour session on a laptop comparable to a 
 
 `npm run check:release` matches reports to a specific archive. Check hardware, memory trends and source availability separately. CI prepares a candidate without publishing it.
 
-Publish the verified package under tag `v<build>`. Keep both ZIPs, their SHA-256 files and reports together. Verify anonymous access and retest the downloaded package. The path in `SOURCE` points from the build directory to the adjacent `tinyasr-streaming-worker-<build>-source.zip`. Checksums alone cannot authenticate the publisher. Keep published builds immutable. To roll back, switch the URL to the previous build.
+Publish the verified package under tag `v<build>`. Keep both ZIPs, their SHA-256 files and reports together. Verify anonymous access and retest the downloaded package. The path in `SOURCE` points from the build directory to the adjacent `tinyasr-web-worker-<build>-source.zip`. Checksums alone cannot authenticate the publisher. Keep published builds immutable. To roll back, switch the URL to the previous build.

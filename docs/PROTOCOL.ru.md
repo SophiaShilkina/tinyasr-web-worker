@@ -1,4 +1,4 @@
-# Протокол Speech Worker v1
+# Протокол TinyASR Web Worker v1
 
 [English](PROTOCOL.md) · **Русский**
 
