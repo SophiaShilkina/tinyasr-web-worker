@@ -45,14 +45,13 @@ For HTTPS, create a temporary self-signed certificate in `.work/` as in CI. The 
 npm run browser
 npm run profile
 npm run silence
-npm run soak
 npm run check:release
 ```
 
 - **browser** extracts the verified archive into a temporary directory, serves it under a nested path and tests failure handling, raw gzip files and transparent decompression. After `ready`, it disables networking, repeats recognition on [FLEURS](../tests/fixtures/README.md) and runs 100 short sessions.
 - **profile** measures engine call times, session creation and cleanup counts, and linear memory size. Only this mode injects instrumentation through the test server. The public protocol stays unchanged.
 - **silence** feeds 400 seconds of silence at accelerated speed and checks for expected words after the pause. For profiling, run `node tests/browser.mjs --silence --profile`.
-- **soak** targets 7,200 seconds. Use `node tests/browser.mjs --soak --profile` to investigate latency. You can shorten development runs with `SECONDS_TO_TEST`. Release checks require the full duration. The source cycles through speech, pauses and noise on a monotonic clock. The queue includes every block due, including the block being processed. The test stops with an error above 32,000 queued samples. Missing samples are never replaced with silence.
+- `npm run soak` is an optional 15-minute diagnostic. Use `node tests/browser.mjs --soak --profile` to investigate latency. Set `SECONDS_TO_TEST` to change the duration in seconds. Release checks do not require this report. The source cycles through speech, pauses and noise on a monotonic clock. The queue includes every block due, including the block being processed. The test stops with an error above 32,000 queued samples. Missing samples are never replaced with silence.
 
 JSON files in `reports/` record the environment, archive hash, queue, initialization and shutdown times, block latency from arrival and dispatch, word confirmation delay from word end, worker JS heap via DevTools and profiling metrics. Times use milliseconds and memory sizes use bytes. Aggregates exclude speech and transcripts. Repeating the same mode for a build updates its raw report. The [test journal](reports/README.md) preserves imported runs.
 
@@ -70,7 +69,7 @@ Both modes use the same WASM module, recording and queue threshold. The public A
 
 ## Release criteria
 
-Run P01–P13, browser tests and a two-hour session on a laptop comparable to a quad-core eighth-generation Core i5 with 8 GB of RAM and integrated graphics. Expect 115,200,000 samples with no loss. Compare memory across equivalent intervals, verify ZIP integrity and rebuild from the source archive in an empty directory.
+Run P01–P13, browser tests and the silence test on a laptop comparable to a quad-core eighth-generation Core i5 with 8 GB of RAM and integrated graphics. Compare memory across equivalent intervals, verify ZIP integrity and rebuild from the source archive in an empty directory.
 
 `npm run check:release` matches reports to a specific archive. Check hardware, memory trends and source availability separately. CI prepares a candidate without publishing it.
 

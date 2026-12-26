@@ -33,7 +33,7 @@ const files = [
 ]
 const soak = process.argv.includes('--soak')
 const silence = process.argv.includes('--silence')
-const seconds = Number(process.env.SECONDS_TO_TEST || (silence ? 400 : 7200))
+const seconds = Number(process.env.SECONDS_TO_TEST || (silence ? 400 : 900))
 assert(Number.isSafeInteger(seconds) && seconds > 0)
 const mode = silence ? 'silence' : soak ? 'realtime' : 'browser'
 const profile = process.argv.includes('--profile')

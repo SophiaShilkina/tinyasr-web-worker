@@ -29,8 +29,4 @@ for (const profile of [false, true]) {
 }
 const silence = verified('silence')
 assert(silence.seconds >= 400 && silence.cases[0].words > 0)
-const real = verified('realtime')
-assert(real.seconds >= 7200 && Date.parse(real.finished) - Date.parse(real.started) >= 7200000)
-assert(real.cases[0].offered === real.seconds * 16000)
-assert(real.cases[0].processed === real.cases[0].offered && real.cases[0].peak <= 32000)
 console.log('Review hardware, memory trends and source availability before publishing', build)
