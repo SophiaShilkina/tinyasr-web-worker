@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta content="width=device-width,initial-scale=1" name="viewport">
 <title>Speech Worker · Test journal</title>
 <style>
     * {
@@ -123,17 +123,17 @@
         overflow-wrap: anywhere
     }
 </style>
-<p><strong>English</strong> · <a id="language" href="index.ru.html">Русский</a></p>
+<p><strong>English</strong> · <a href="index.ru.html" id="language">Русский</a></p>
 <small>SPEECH WORKER &nbsp; / &nbsp; <span id="count"></span></small>
 <h1>Test journal</h1>
 <nav id="tabs"></nav>
 <section><h2 id="heading"></h2>
     <p id="desc"></p>
     <div id="legend"></div>
-    <div id="options"><select aria-label="Metric" id="metric"></select><select id="range"
-                                                                                aria-label="Time range"></select></div>
-    <svg viewBox="0 0 1040 340" id="plot" role="img" aria-label="Run comparison" tabindex="0"></svg>
-    <div id="tip" aria-live="polite"></div>
+    <div id="options"><select aria-label="Metric" id="metric"></select><select aria-label="Time range"
+                                                                               id="range"></select></div>
+    <svg aria-label="Run comparison" id="plot" role="img" tabindex="0" viewBox="0 0 1040 340"></svg>
+    <div aria-live="polite" id="tip"></div>
 </section>
 <section><h2>Run results</h2>
     <div class="scroll">

@@ -1,21 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="424" height="32" viewBox="0 0 424 32" role="img" aria-labelledby="title">
-  <title id="title">Web Worker · WebAssembly SIMD · TinyASR</title>
-  <g font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="white">
-    <rect width="128" height="32" rx="8" fill="#115e59"/>
-    <path d="M11 14v4m4-8v12m4-16v20m4-15v10m4-7v4" stroke="#99f6e4" stroke-width="2.2" stroke-linecap="round"/>
-    <text x="36" y="21">Web Worker</text>
-    <g transform="translate(136)">
-      <rect width="176" height="32" rx="8" fill="#49399b"/>
-      <path d="m16 11-5 5 5 5m8-10 5 5-5 5m-2-13-4 16" stroke="#ddd6fe" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-      <text x="37" y="21">WebAssembly SIMD</text>
+    <title id="title">Web Worker · WebAssembly SIMD · TinyASR</title>
+    <g font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="white">
+        <rect width="128" height="32" rx="8" fill="#115e59"/>
+        <path d="M11 14v4m4-8v12m4-16v20m4-15v10m4-7v4" stroke="#99f6e4" stroke-width="2.2" stroke-linecap="round"/>
+        <text x="36" y="21">Web Worker</text>
+        <g transform="translate(136)">
+            <rect width="176" height="32" rx="8" fill="#49399b"/>
+            <path d="m16 11-5 5 5 5m8-10 5 5-5 5m-2-13-4 16" stroke="#ddd6fe" stroke-width="2" fill="none"
+                  stroke-linejoin="round" stroke-linecap="round"/>
+            <text x="37" y="21">WebAssembly SIMD</text>
+        </g>
+        <g transform="translate(320)">
+            <rect width="104" height="32" rx="8" fill="#164e80"/>
+            <g stroke="#bae6fd" stroke-width="1.8" fill="none" stroke-linecap="round">
+                <rect x="15" y="6" width="8" height="13" rx="4"/>
+                <path d="M11.5 15a7.5 7.5 0 0 0 15 0M19 23v3m-4 0h8"/>
+            </g>
+            <text x="35" y="21">TinyASR</text>
+        </g>
     </g>
-    <g transform="translate(320)">
-      <rect width="104" height="32" rx="8" fill="#164e80"/>
-      <g stroke="#bae6fd" stroke-width="1.8" fill="none" stroke-linecap="round">
-        <rect x="15" y="6" width="8" height="13" rx="4"/>
-        <path d="M11.5 15a7.5 7.5 0 0 0 15 0M19 23v3m-4 0h8"/>
-      </g>
-      <text x="35" y="21">TinyASR</text>
-    </g>
-  </g>
 </svg>

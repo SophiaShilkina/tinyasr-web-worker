@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {sha256} from './upstream.mjs'
 
 const build = readFileSync('dist/current', 'utf8').trim()
-const hash = sha256(readFileSync('dist/worker-' + build + '.zip'))
+const hash = sha256(readFileSync('dist/tinyasr-streaming-worker-' + build + '.zip'))
 
 function verified(mode, profile = false) {
     const name = mode + (profile ? '-profile' : '') + '-' + build

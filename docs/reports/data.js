@@ -399,5 +399,37 @@ window.runs = [
         "last": 1.64,
         "close": 1020.8,
         "recovery": 70
+    },
+    {
+        "id": "0fd13a827f9a86e5",
+        "build": "1.0.0-7a1a6fc8a737",
+        "started": "2026-12-28T15:17:51.787Z",
+        "cpu": "Intel(R) Core(TM) i5-4590 CPU @ 3.30GHz",
+        "browser": "161.0.8219.4",
+        "low": 0,
+        "profile": false,
+        "passed": true,
+        "label": "browser-1.0.0-7a1a6fc8a737",
+        "kind": "browser",
+        "series": {},
+        "count": 621,
+        "seconds": null,
+        "init": [947.5, 810.1]
+    },
+    {
+        "id": "6a1b4e5cf169156e",
+        "build": "1.0.0-7a1a6fc8a737",
+        "started": "2026-12-28T15:18:51.457Z",
+        "cpu": "Intel(R) Core(TM) i5-4590 CPU @ 3.30GHz",
+        "browser": "161.0.8219.4",
+        "low": 0,
+        "profile": true,
+        "passed": true,
+        "label": "browser-profile-1.0.0-7a1a6fc8a737",
+        "kind": "browser",
+        "series": {},
+        "count": 621,
+        "seconds": null,
+        "init": [902.5, 940.4]
     }
 ]
