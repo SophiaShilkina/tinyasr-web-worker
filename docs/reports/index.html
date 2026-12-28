@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Speech Worker · Журнал испытаний</title>
+<style>
+    * {
+        box-sizing: border-box
+    }
+
+    body {
+        margin: auto;
+        padding: 3vw;
+        max-width: 1230px;
+        background: #f4f6f5;
+        color: #182f39;
+        font: 16px/1.5 system-ui;
+        font-variant-numeric: tabular-nums
+    }
+
+    small, p {
+        color: #48616b
+    }
+
+    h1 {
+        font-size: clamp(25px, 4vw, 40px);
+        margin: 8px 0
+    }
+
+    h2 {
+        font-size: 20px;
+        margin: 0 0 10px
+    }
+
+    section {
+        padding: clamp(12px, 2vw, 26px);
+        border: 1px solid #d9e2e4;
+        background: white;
+        border-radius: 16px;
+        margin: 16px 0
+    }
+
+    button, select {
+        font: inherit;
+        font-size: 14px;
+        border: 1px solid #c9d6d9;
+        border-radius: 8px;
+        background: white;
+        color: inherit;
+        padding: 8px 12px;
+        margin: 3px;
+        cursor: pointer;
+        max-width: 100%
+    }
+
+    button.active {
+        background: #163e49;
+        color: white
+    }
+
+    label {
+        display: inline-block;
+        margin: 4px 14px 4px 0;
+        cursor: pointer;
+        font-size: 14px
+    }
+
+    input {
+        accent-color: currentColor
+    }
+
+    svg {
+        width: 100%;
+        display: block;
+        touch-action: pan-y
+    }
+
+    #tip {
+        background: #eef4f3;
+        padding: 10px;
+        border-radius: 7px;
+        min-height: 44px
+    }
+
+    .scroll {
+        overflow: auto
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+        font-size: 14px
+    }
+
+    th, td {
+        text-align: right;
+        border-bottom: 1px solid #d9e2e4;
+        padding: 9px
+    }
+
+    td:first-child, th:first-child {
+        text-align: left
+    }
+
+    th {
+        background: #eff4f5
+    }
+
+    a {
+        color: #006d65
+    }
+
+    details {
+        margin-top: 12px
+    }
+
+    summary {
+        cursor: pointer
+    }
+
+    #info {
+        overflow-wrap: anywhere
+    }
+</style>
+<small>SPEECH WORKER &nbsp; / &nbsp; <span id="count"></span></small>
+<h1>Журнал испытаний</h1>
+<nav id="tabs"></nav>
+<section><h2 id="heading"></h2>
+    <p id="desc"></p>
+    <div id="legend"></div>
+    <div id="options"><select aria-label="Метрика" id="metric"></select><select id="range"
+                                                                                aria-label="Интервал"></select></div>
+    <svg viewBox="0 0 1040 340" id="plot" role="img" aria-label="Сравнение прогонов" tabindex="0"></svg>
+    <div id="tip" aria-live="polite"></div>
+</section>
+<section><h2>Результаты прогонов</h2>
+    <div class="scroll">
+        <table id="grid"></table>
+    </div>
+    <p>Выберите название в таблице, чтобы открыть отдельный прогон. Кнопка категории вернёт все серии.</p>
+    <div id="info"></div>
+</section>
+<a href="README.md">Выводы и методика</a>
+<script src="data.js"></script>
+<script src="view.js"></script>
+</html>

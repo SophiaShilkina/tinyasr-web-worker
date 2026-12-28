@@ -176,4 +176,7 @@ try {
     report.finished = new Date().toISOString()
     save()
     await browser.close()
+    if (existsSync('docs/reports/update.mjs')) {
+        await import('../docs/reports/update.mjs')
+    }
 }
