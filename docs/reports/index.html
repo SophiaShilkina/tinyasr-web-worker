@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Speech Worker · Журнал испытаний</title>
+<title>Speech Worker · Test journal</title>
 <style>
     * {
         box-sizing: border-box
@@ -123,25 +123,26 @@
         overflow-wrap: anywhere
     }
 </style>
+<p><strong>English</strong> · <a id="language" href="index.ru.html">Русский</a></p>
 <small>SPEECH WORKER &nbsp; / &nbsp; <span id="count"></span></small>
-<h1>Журнал испытаний</h1>
+<h1>Test journal</h1>
 <nav id="tabs"></nav>
 <section><h2 id="heading"></h2>
     <p id="desc"></p>
     <div id="legend"></div>
-    <div id="options"><select aria-label="Метрика" id="metric"></select><select id="range"
-                                                                                aria-label="Интервал"></select></div>
-    <svg viewBox="0 0 1040 340" id="plot" role="img" aria-label="Сравнение прогонов" tabindex="0"></svg>
+    <div id="options"><select aria-label="Metric" id="metric"></select><select id="range"
+                                                                                aria-label="Time range"></select></div>
+    <svg viewBox="0 0 1040 340" id="plot" role="img" aria-label="Run comparison" tabindex="0"></svg>
     <div id="tip" aria-live="polite"></div>
 </section>
-<section><h2>Результаты прогонов</h2>
+<section><h2>Run results</h2>
     <div class="scroll">
         <table id="grid"></table>
     </div>
-    <p>Выберите название в таблице, чтобы открыть отдельный прогон. Кнопка категории вернёт все серии.</p>
+    <p>Select a name in the table to inspect a run. Select its category to restore all series.</p>
     <div id="info"></div>
 </section>
-<a href="README.md">Выводы и методика</a>
+<a href="README.md">Findings and methodology</a>
 <script src="data.js"></script>
 <script src="view.js"></script>
 </html>

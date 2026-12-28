@@ -1,53 +1,57 @@
-# Speech Worker · результаты испытаний
+# Speech Worker test results
 
-[Общий график очереди](index.html#all) · [Длинные прогоны](index.html#full) · [Короткие трассировки](index.html#trace) · [Проверка лимита](index.html#realtime) · [Память](index.html#buffer) · [Браузер](index.html#browser) · [Тишина](index.html#silence)
+**English** · [Русский](README.ru.md)
 
-Откройте index.html локально в браузере. Серии можно отключать, а названия в таблице ведут на отдельные прогоны. Стрелки ← и → перемещают курсор на линейном графике. Даты в карточках указаны в UTC. Для отчётов без временного ряда приведены столбцы по фактическим замерам.
+[Queue comparison](index.html#all) · [Long runs](index.html#full) · [Short traces](index.html#trace) · [Threshold checks](index.html#realtime) · [Memory](index.html#buffer) · [Browser](index.html#browser) · [Silence](index.html#silence)
 
-## Успевает ли воркер обрабатывать звук
+Open `index.html` locally. Toggle individual series or select a table entry to inspect a run. Use ← and → to move the cursor on line charts. Dates are in UTC. Bar charts show measured values for reports without time series.
 
-28 декабря 2026 года · Intel Core i5-4590 · 16 ГиБ · Edge 159.0.4402.78 · 1.0.0-f0ef66ecbd21 · low_cpu=0.
+## Can the worker keep up?
 
-**За 15 минут устойчивого роста очереди не видно.** На каждый прогон пришлось 22 500 блоков, все 14 400 000 отсчётов обработаны. 
+December 28, 2026 · Intel Core i5-4590 · 16 GiB · Edge 159.0.4402.78 · 1.0.0-f0ef66ecbd21 · low_cpu=0.
 
-| Метрика | [С паузами](index.html#6e132751fb65d1ae) | [Без вставок](index.html#a3a04cba52bf8047) |
+**Neither 15-minute run showed sustained queue growth.** Each run processed all 22,500 blocks, totaling 14,400,000 samples.
+
+| Metric | [With pauses](index.html#6e132751fb65d1ae) | [No added pauses](index.html#a3a04cba52bf8047) |
 |---|---:|---:|
-| Средняя очередь за первые 5 минут, с | 0,969 | 1,260 |
-| Следующие 5 минут, с | 1,231 | 1,063 |
-| Последние 5 минут, с | 0,930 | 0,893 |
-| Средняя за весь тест, с | 1,043 | 1,072 |
-| Медиана / P95 очереди, с | 0,52 / 3,68 | 0,84 / 2,88 |
-| Пик, с | 7,12 | 5,60 |
-| Время выше 2 с | 179,431 с | 162,934 с |
-| Время выше 5 с | 9,653 с | 0,696 с |
-| Самое долгое непрерывное превышение 2 с | 19,929 с | 5,462 с |
-| Время с пустой очередью | 218,888 с | 86,194 с |
-| Средний вызов TinyASR, мс | 27,93 | 35,109 |
-| Подтверждение слова, медиана / P95, с | 6,89 / 10,42 | 6,43 / 9,70 |
-| Максимальная память WASM, МиБ | 123,81 | 89,88 |
-| От конца подачи до закрытия, с | 0,440 | 1,021 |
+| Mean queue in first 5 min, s | 0.969 | 1.260 |
+| Next 5 min, s | 1.231 | 1.063 |
+| Last 5 min, s | 0.930 | 0.893 |
+| Overall mean, s | 1.043 | 1.072 |
+| Queue median / P95, s | 0.52 / 3.68 | 0.84 / 2.88 |
+| Peak, s | 7.12 | 5.60 |
+| Time above 2 s | 179.431 s | 162.934 s |
+| Time above 5 s | 9.653 s | 0.696 s |
+| Longest stretch above 2 s | 19.929 s | 5.462 s |
+| Time with an empty queue | 218.888 s | 86.194 s |
+| Mean TinyASR call, ms | 27.93 | 35.109 |
+| Word confirmation median / P95, s | 6.89 / 10.42 | 6.43 / 9.70 |
+| Peak WASM memory, MiB | 123.81 | 89.88 |
+| Time from input stop to shutdown, s | 0.440 | 1.021 |
 
-**С паузами.** В цикле Google FLEURS длительностью 90,12 с между записями добавлены 2 и 0,4 с тишины, в конце ещё 12 с тишины и 3 с тихого шума. Максимум пришёлся на 382,56 с. Через 11,98 с после него очередь опустела. Всего после превышений было 57 возвратов к нулю.
+**With pauses.** The 90.12-second Google FLEURS cycle included 2 and 0.4 seconds of silence between clips, followed by 12 seconds of silence and 3 seconds of quiet noise at the end. The queue peaked at 382.56 seconds and emptied 11.98 seconds later. It returned to zero 57 times after exceeding the threshold.
 
-**Без вставок.** Три файла идут подряд в том же порядке с естественными паузами внутри записей. В каждом из 24 полных циклов по 36,36 с очередь успела опустеть. После превышений было 70 возвратов к нулю. Последний неполный цикл закончился с 1,64 с аудио в очереди. Ответ на последний блок пришёл за 591 мс. Пустая очередь наблюдалась реже, хотя пик оказался ниже. 
+**No added pauses.** The three files played back to back in the same order, retaining natural pauses. The queue emptied in each of the 24 complete 36.36-second cycles. It returned to zero 70 times after exceeding the threshold. The last partial cycle ended with 1.64 seconds of queued audio. The last response arrived 591 ms later. The queue spent less time empty despite a lower peak.
 
-## Как читать измерения
+## Reading the measurements
 
-Виртуальный источник подаёт 640 отсчётов моно 16 кГц каждые 40 мс по часам браузера. Следующий блок отправляется после ответа. Очередь равна длительности поступившего звука без ответа с учётом блока в работе. Средние значения и процентили очереди взвешены по времени. P95 означает, что показатель не превышал указанного значения 95% времени. На графике очереди точка в начале секунды описывает всю эту секунду. На графиках задержки блока и длительности вызова показан максимум для блоков, поступивших в течение секунды.
+A virtual source supplies 640 mono samples at 16 kHz every 40 ms according to the browser clock. The next block is sent after the previous response. The queue measures the duration of all available audio awaiting a response, including the block in flight. Queue means and percentiles are time-weighted. P95 is the value at or below which the queue spent 95% of the time.
 
-Подтверждение отсчитывается от модельной метки конца слова до получения окончательного текста. Время включает ожидание контекста. Количество слов не измеряет точность распознавания. Размер WASM означает выделенную линейную память. Он не описывает всю память браузера.
+Each point on the queue chart summarizes the second starting at that point. Block latency and engine call charts show the maximum for blocks due in that second.
 
-## Короткие тесты и диагностика
+Word confirmation delay runs from the model's word-end timestamp to delivery of the final text, including time spent waiting for context. Word counts do not measure recognition accuracy. WASM memory measures allocated linear memory, only part of the browser's footprint.
 
-- [Четыре проверки лимита](index.html#realtime) остановились после 7,92–8,04 с обработанного аудио. В сборке f0ef66ecbd21 пики составили 2,08 с при low_cpu=0 и 2,32 с при low_cpu=1. По этим отрезкам нельзя судить о восстановлении.
-- [Четыре трассировки по 18 секунд](index.html#trace) содержат по 450 блоков. Пики составили 4,12 с для stock, 3,20 с для timed, 3,96 с для timed с low_cpu=1 и 4,00 с для repeat. При сравнении учитывайте различия профилирования. Каждая точка соответствует ответу на блок, а позиция по горизонтали — времени блока в записи.
-- [Три диагностики памяти](index.html#buffer) включают один ранний замер без счётчика удержанного аудио. После 400 с тишины в инструментированных версиях исходный буфер удерживал 400 с аудио, исправленный — 30 с. Линейная память составила 129,94 и 89,88 МиБ соответственно.
-- [Семь браузерных запусков](index.html#browser) прошли. Проверялись загрузка ресурсов, повторные сессии и контрольные слова. В [двух ускоренных проверках тишины](index.html#silence) обработано 360 и 407,92 с звука. Во втором случае после 400 с тишины распознано 17 слов. Ускоренная подача с ожиданием ответа не измеряет отставание от живого источника.
+## Short tests and diagnostics
 
-## Добавление результатов
+- [Four threshold checks](index.html#realtime) stopped after processing 7.92–8.04 seconds of audio. Build f0ef66ecbd21 peaked at 2.08 seconds with low_cpu=0 and 2.32 seconds with low_cpu=1. These runs ended too early to measure recovery.
+- [Four 18-second traces](index.html#trace) contain 450 blocks each. Peaks were 4.12 seconds for stock, 3.20 for timed, 3.96 for timed with low_cpu=1 and 4.00 for repeat. Profiling settings differed. Each point represents a block response plotted against its position in the recording.
+- [Three memory diagnostics](index.html#buffer) include one early run without a retained-audio counter. After 400 seconds of silence the instrumented original retained 400 seconds of audio and the patched version retained 30 seconds. Linear memory reached 129.94 and 89.88 MiB respectively.
+- [All seven browser runs](index.html#browser) passed. They covered resource loading, repeated sessions and expected words. [Two accelerated silence tests](index.html#silence) processed 360 and 407.92 seconds of audio. The second recognized 17 words after 400 seconds of silence. Accelerated input with response waits cannot measure lag against a live source.
 
-Штатный tests/browser.mjs после сохранения результата обновляет журнал в рабочей копии с docs/reports. Файл data.js содержит графические ряды и сводки, поэтому для просмотра не нужен сервер или локальный каталог сырых замеров.
+## Adding runs
 
-Для импорта из другого стенда выполните из корня проекта `node docs/reports/update.mjs`, при необходимости добавив путь к каталогу или JSON-файлу. По умолчанию рекурсивно проверяется reports/. Сохранённые прогоны остаются в журнале. Повторный импорт той же сборки, режима и времени старта обновляет существующую запись. Для диагностики без даты используется хеш данных.
+After saving a result, `tests/browser.mjs` updates the journal in checkouts containing `docs/reports`. The chart series and summaries live in `data.js`, so viewing the journal requires neither a server nor the raw logs.
 
-Для подробного графика сохраняйте каждый новый прогон в отдельном каталоге. Нужны run.json, summary.json, seconds.csv, blocks.csv и words.csv в формате длинных тестов. Поддерживаются блоки по 40 мс. Название каталога станет подписью серии. После расчёта CSV запустите импорт. Обычный JSON стенда без временного ряда добавляется в сводное сравнение по доступным метрикам. Исходные журналы храните отдельно.
+To import results from another harness, run `node docs/reports/update.mjs` from the project root. Optionally pass a directory or JSON file. By default the importer scans `reports/` recursively and preserves existing entries. Reimporting the same build, mode and start time updates that entry. Undated diagnostics use a hash of the data.
+
+For detailed charts, save each run in a separate directory containing `run.json`, `summary.json`, `seconds.csv`, `blocks.csv` and `words.csv` in the long-run format. The importer supports 40 ms blocks and uses the directory name as the series label. Import after generating the CSV files. Standard harness JSON without a time series contributes available summary metrics. Keep the raw logs separately.

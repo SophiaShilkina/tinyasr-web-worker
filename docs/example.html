@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <meta charset="utf-8">
-<title>Распознавание речи</title>
+<title>Speech recognition</title>
+<p><strong>English</strong> · <a id="language" href="example.ru.html">Русский</a></p>
 <input type="file" accept=".wav">
 <p><span id="text"></span><em id="draft"></em></p>
 
@@ -31,11 +32,11 @@
         if (!file) return
         input.disabled = true
         text.textContent = ''
-        draft.textContent = 'Загрузка…'
+        draft.textContent = 'Loading…'
         try {
             const context = new OfflineAudioContext(1, 1, 16000)
             const audio = await context.decodeAudioData(await file.arrayBuffer())
-            if (audio.numberOfChannels !== 1) throw Error('Выберите монофонический WAV')
+            if (audio.numberOfChannels !== 1) throw Error('Choose a mono WAV file')
             const pcm = audio.getChannelData(0)
 
             await recognize('./speech/worker.js', blocks(pcm), (commits, preview) => {
@@ -44,7 +45,7 @@
                 draft.textContent = append(confirmed, preview).slice(confirmed.length)
             })
         } catch (error) {
-            draft.textContent = 'Ошибка — ' + error.message
+            draft.textContent = 'Error — ' + error.message
         } finally {
             input.disabled = false
         }

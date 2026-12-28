@@ -2,35 +2,37 @@
 
 # Speech Worker
 
-**Потоковое распознавание русской речи в браузере**
+**English** · [Русский](README.ru.md)
 
-Web Worker · WebAssembly SIMD · TinyASR
+**Streaming Russian speech recognition in the browser**
 
-[Быстрый старт](#быстрый-старт) · [API v1](docs/PROTOCOL.md) · [Производительность](#производительность) · [Разработка](docs/DEVELOPMENT.md) · [GPL-3.0-or-later](LICENSE)
+![Web Worker · WebAssembly SIMD · TinyASR](docs/badges.svg)
+
+[🚀 Quick start](#quick-start) · [API v1](docs/PROTOCOL.md) · [Performance](#performance) · [🛠 Development](docs/DEVELOPMENT.md) · [⚖️ GPL-3.0-or-later](LICENSE)
 
 </div>
 
-Speech Worker добавляет в веб-приложение расшифровку русской речи **прямо на устройстве пользователя**. Воркер обрабатывает звук по мере поступления, поэтому текст можно показывать ещё во время разговора. После загрузки модели распознавание работает без сети. Воркер не отправляет аудио на сервер.
+Speech Worker transcribes Russian speech **on the user’s device**. It processes audio as it arrives, so your app can display text while someone is still speaking. Once the model loads, recognition works offline. The worker never sends audio to a server.
 
-Библиотека рассчитана на непрерывный поток звука в настольном браузере на длительных промежутках времени (2-6 часов). Распознавание выполняется в отдельном потоке. 
+The library is designed for continuous audio streams in desktop browsers, with a target session length of 2–6 hours. Speech recognition runs on a separate thread.
 
-## Где пригодится
+## Use cases
 
-- **Субтитры к выступлениям и трансляциям.** Показывайте черновик, пока человек говорит, и заменяйте его уточнённым текстом по мере распознавания.
-- **Заметки встреч и интервью.** Сохраняйте подтверждённые слова с временными метками, чтобы по клику на фразу перейти к нужному месту в записи.
-- **Голосовой ввод в офлайн-приложениях.** Пользователь может диктовать текст даже при пропадании связи, если модель уже загружена.
+- **Live captions for talks and broadcasts.** Show a draft as the speaker talks and update it as the worker confirms words.
+- **Meeting notes and interviews.** Save confirmed words with timestamps so readers can click a phrase to jump to that point in the recording.
+- **Offline dictation.** Once the model loads, users can keep dictating even if they lose their connection.
 
-## Быстрый старт
+## Quick start
 
-1. Распакуйте `tinyasr-streaming-worker-<build>.zip`. Скопируйте весь каталог сборки в публичную папку сайта под именем `speech`. Если работаете из исходников, [соберите архив](docs/DEVELOPMENT.md#сборка).
-2. Рядом с папкой `speech` разместите [example.html](docs/example.html) и [recognize.js](docs/recognize.js).
-3. Откройте `example.html` через HTTPS или `localhost` и выберите монофонический WAV, например [тестовую запись FLEURS](tests/fixtures/10011799110630615565.wav).
+1. Extract `tinyasr-streaming-worker-<build>.zip`. Copy the entire build directory into your site’s public folder and name it `speech`. If you’re working from source, [build the archive](docs/DEVELOPMENT.md#build) first.
+2. Place [example.html](docs/example.html) and [recognize.js](docs/recognize.js) alongside the `speech` folder.
+3. Open `example.html` over HTTPS or on `localhost` and select a mono WAV file, such as this [FLEURS sample](tests/fixtures/10011799110630615565.wav).
 
-В примере черновик отображается *курсивом*, а подтверждённые слова — обычным шрифтом.
+The example displays draft text in *italics* and confirmed words in regular type.
 
-## Подключение к приложению
+## Integrating with your app
 
-Для одной сессии используйте функцию из [recognize.js](docs/recognize.js). Она принимает обычный или асинхронный итератор аудиоблоков `blocks` и вызывает вашу функцию `render` при каждом ответе.
+For a single session, use the helper in [recognize.js](docs/recognize.js). It accepts a synchronous or asynchronous iterable of audio blocks and calls your `render` function with each result.
 
 ```js
 import { recognize } from './recognize.js'
@@ -38,30 +40,30 @@ import { recognize } from './recognize.js'
 await recognize('./speech/worker.js', blocks, render)
 ```
 
-- **Звук.** Передавайте моно PCM 16 кГц блоками `Float32Array` по 1–640 отсчётов. Каждому блоку нужен собственный буфер.
-- **Текст.** В `render(commits, draft)` добавляйте новые группы слов из `commits` один раз и заменяйте предыдущий черновик содержимым `draft`.
+- **Audio.** Send 16 kHz mono PCM in `Float32Array` blocks of 1–640 samples. Each block needs its own buffer.
+- **Text.** In `render(commits, draft)`, append each new group of words from `commits` once and replace the entire previous draft with `draft`.
 
-Чтобы использовать одну загруженную модель для нескольких сессий, работайте с воркером через [API v1](docs/PROTOCOL.md).
+To reuse the loaded model across sessions, communicate with the worker directly through [API v1](docs/PROTOCOL.md).
 
-## Совместимость и размещение
+## Compatibility and hosting
 
-| Компонент | Требования |
+| Component | Requirements |
 | --- | --- |
-| Браузер | Настольный Chromium с WebAssembly SIMD128, Web Crypto и `DecompressionStream` |
-| Сервер | HTTPS или `localhost`. Открытие через `file://` не поддерживается |
-| MIME-типы | `worker.js` — `text/javascript` в UTF-8, `tinyasr.wasm` — `application/wasm` |
-| Модели | Файлы `.gz` можно отдавать как бинарные данные или с `Content-Encoding: gzip` |
+| Browser | Desktop Chromium with WebAssembly SIMD128, Web Crypto and `DecompressionStream` |
+| Server | HTTPS or `localhost`. Opening the page via `file://` is unsupported. |
+| MIME types | Serve `worker.js` as `text/javascript` with UTF-8 encoding and `tinyasr.wasm` as `application/wasm`. |
+| Models | Serve `.gz` files as raw binary data or with `Content-Encoding: gzip`. |
 
-При обновлении заменяйте каталог сборки целиком. Сохраняйте относительные пути и используйте модели, манифест и движок одной версии.
+When upgrading, replace the entire build directory. Keep relative paths intact and use the models, manifest and engine from the same build.
 
-## Производительность
+## Performance
 
-В двух 15-минутных тестах в Edge на Intel Core i5-4590 воркер обработал весь звук без пропусков. Отставание со временем не растет. В среднем обработки ждала примерно секунда звука. В худшем случае очередь достигла семи секунд, затем воркер догнал запись. Скорость зависит от устройства и нагрузки. 
+In two 15-minute tests in Edge on an Intel Core i5-4590, the worker processed all audio without dropping any blocks. The backlog averaged about one second of audio and showed no sustained growth. At its peak, about seven seconds of audio were waiting for processing. The worker then caught up. Performance depends on the device and its workload.
 
-[Подробные результаты и методика](docs/reports/README.md) · [Интерактивные графики](docs/reports/index.html) (откройте локально в браузере)
+[Results and methodology](docs/reports/README.md) · [Interactive charts](docs/reports/index.html) (open locally in your browser)
 
-## Разработка и лицензия
+## Development and license
 
-[Руководство разработчика](docs/DEVELOPMENT.md) содержит инструкции по сборке, тестированию, диагностике памяти и выпуску.
+The [developer guide](docs/DEVELOPMENT.md) covers builds, testing, memory diagnostics and releases.
 
-Speech Worker использует [TinyASR](https://github.com/dkaraush/tinyasr) и распространяется на условиях [GPL-3.0-or-later](LICENSE). Сведения о моделях, авторах и локальных изменениях собраны в [NOTICES](NOTICES).
+Speech Worker uses [TinyASR](https://github.com/dkaraush/tinyasr) and is licensed under [GPL-3.0-or-later](LICENSE). See [NOTICES](NOTICES) for model details, credits and local changes.

@@ -1,68 +1,45 @@
-# Разработка Speech Worker
+# Developing Speech Worker
 
-[К подключению библиотеки](../README.md) · [Протокол](PROTOCOL.md) · [Испытания](reports/README.md)
+**English** · [Русский](DEVELOPMENT.ru.md)
 
-Все команды выполняются из корня проекта.
+[Quick start](../README.md) · [Protocol](PROTOCOL.md) · [Test results](reports/README.md)
 
-## Сборка
+Run all commands from the project root.
 
-Понадобятся Node из .node-version (26.13.1, npm 11.20.0), Git, curl,
-rustup с Rust 1.94.0 и целью wasm32-unknown-unknown из rust-toolchain.toml.
-В каталоге проекта выполните одну команду.
+## Build
+
+Install the Node.js version in `.node-version` (26.13.1 with npm 11.20.0), Git, curl and rustup. Use Rust 1.94.0 and the `wasm32-unknown-unknown` target specified in `rust-toolchain.toml`.
 
 ```sh
 npm run release
 ```
 
-Скрипт устанавливает инструменты через npm ci, проверяет типы, запускает тесты
-и собирает каталог dist/<build>/, два ZIP-архива и отдельные .sha256.
-В dist/current записан идентификатор. При повторной сборке с установленными
-зависимостями достаточно npm run build. После npm ci можно отдельно вызвать
-npm test и npm run typecheck.
+This runs `npm ci`, checks types, runs tests and produces `dist/<build>/`, two ZIP files and their individual `.sha256` files. Find the build identifier in `dist/current`. With dependencies installed, use `npm run build` to rebuild. Run `npm test` and `npm run typecheck` independently after `npm ci`.
 
-Сборка из Git получает из [TinyASR](https://github.com/dkaraush/tinyasr/tree/39021c5372df3d311c9968583c60331e03ab097b)
-только файлы из upstream.json. Проверяются идентификаторы Git-объектов. Из
-архива исходников используются вложенные vendor/tinyasr без сетевой загрузки
-движка. Нужен доступ к npm или заполненный локальный кеш. Сборка Rust выполняется
-с Cargo.lock, --offline и --locked. Рабочие файлы создаются в .work/.
-Не публикуйте содержимое .work/.
+A Git checkout fetches only the [TinyASR files](https://github.com/dkaraush/tinyasr/tree/39021c5372df3d311c9968583c60331e03ab097b) listed in `upstream.json` and verifies their Git object IDs. The source archive includes `vendor/tinyasr`, so it needs no engine download. You still need npm access or a populated local cache. Cargo uses `Cargo.lock` with `--offline` and `--locked`. Keep the temporary contents of `.work/` private.
 
-Один WASM32 SIMD128, API 10, ru, beam=1, low_cpu=0, VAD включён.
-Потоки WASM, SharedArrayBuffer, языковые подсказки, файловый режим и абзацы
-отключены. Таймаут инициализации 120 секунд. Синхронный вызов WASM занимает
-поток до возврата, поэтому срок проверяется также перед ready.
+The build uses one WASM32 SIMD128 module, engine API 10, Russian (`ru`), `beam=1`, `low_cpu=0` and voice activity detection. WASM threads, SharedArrayBuffer, language hints, file mode and paragraphs are disabled. Initialization has a 120-second deadline. Synchronous WASM calls occupy the worker thread until they return, so the worker checks the deadline again before sending `ready`.
 
-## Диагностика пауз
+## Diagnosing long pauses
 
-В неизменённой ревизии при отсутствии речи Session.aud продолжает удерживать
-PCM. В эксперименте с 400 секундами нулей диагностический счётчик показал
-6 400 000 отсчётов. [Патч](../patches/silence.patch) вносится только в копию
-исходников для сборки. После 40 секунд тишины, если нет открытых слов,
-незавершённого пересчёта и активной речи, удаляется старый префикс звука
-и флагов кадров, сохраняются 30 секунд контекста. Время сессии остаётся
-абсолютным. На том же входе осталось 480 000 отсчётов. Обе версии распознали
-17 слов после паузы, начало первого слова на 400,8 секунды.
+In the original revision, `Session.aud` keeps accumulating PCM during silence. After 400 seconds of zeros, the diagnostic counter reported 6,400,000 samples.
 
-После сборки воспроизведите сравнение по очереди.
+The build applies the [silence patch](../patches/silence.patch) to a working copy only. After 40 seconds of silence, if there are no open words, pending recomputations or active speech, it drops old audio and frame flags while retaining 30 seconds of context. Session timestamps remain absolute. The same test retained 480,000 samples. Both versions recognized 17 words after the pause. The first word started at 400.8 seconds.
+
+After building, run these comparisons in order.
 
 ```sh
 node scripts/diagnose.mjs
 node scripts/diagnose.mjs --patched
 ```
 
-Счётчик доступен только в отдельной диагностической сборке. Рост ёмкости
-WASM после пика сам по себе не доказывает утечку. Проверяйте занятые данные
-на одинаковых циклах. Не сбрасывайте сессию для ограничения памяти.
+The counter exists only in a diagnostic build. An increase in WASM capacity after a peak does not establish a leak. Compare retained data across equivalent cycles. Avoid resetting the session to control memory usage.
 
-## Браузерные проверки
+## Browser tests
 
-Нужны tar с поддержкой ZIP (bsdtar в Windows), Chromium или Edge. В Linux
-для распаковки используется unzip. Задайте BROWSER_PATH или установите Chromium
-командой `node node_modules/playwright-core/cli.js install chromium`.
-В Windows по умолчанию используется установленный Edge. Для проверки HTTPS
-подготовьте временный самоподписанный сертификат в .work/, как в CI.
-Стенд использует только 127.0.0.1. При отсутствии сертификата второй вариант
-сжатия проверяется по HTTP, но выпуск проверку HTTPS не пройдёт.
+Use ZIP-capable tar (bsdtar on Windows) or unzip on Linux, plus Chromium or Edge. Set `BROWSER_PATH` or install Chromium with `node node_modules/playwright-core/cli.js install chromium`. Windows defaults to the installed Edge browser.
+
+For HTTPS, create a temporary self-signed certificate in `.work/` as in CI. The harness binds only to `127.0.0.1`. Without a certificate it checks the second compression mode over HTTP, leaving the HTTPS release requirement unmet.
 
 ```sh
 npm run browser
@@ -72,33 +49,16 @@ npm run soak
 npm run check:release
 ```
 
-- browser распаковывает проверенный архив во временный каталог, раздаёт его
-  из вложенного пути, проверяет аварийный сценарий, сырые .gz и прозрачную
-  распаковку. После ready отключает сеть, повторяет распознавание на
-  [FLEURS](../tests/fixtures/README.md) и запускает 100 коротких сессий.
-- profile отдельно измеряет время вызовов движка, число созданий и освобождений
-  сессии и размер линейной памяти. Инструментирование добавляет тестовый сервер
-  только в этом режиме. Публичный протокол сохраняется.
-- silence передаёт 400 секунд тишины ускоренно и проверяет опорные слова после
-  паузы. Для отдельного профиля используйте `node tests/browser.mjs --silence --profile`.
-- soak рассчитан на 7 200 секунд. Отдельная команда `node tests/browser.mjs --soak --profile`
-  помогает локализовать задержку. Для разработки задайте SECONDS_TO_TEST.
-  Укороченное испытание не зачтётся при выпуске. Источник задаётся циклом
-  речи, пауз и шума по монотонным часам. Все уже наступившие блоки учитываются
-  даже при занятом воркере. Отставание включает переданный блок. При превышении
-  32 000 отсчётов тест немедленно завершается с ошибкой. Пропущенные отсчёты
-  не замещаются тишиной.
-- В reports/ сохраняются JSON с окружением и хешем, очередью, временем init и
-  finish, задержкой блока от момента поступления и от отправки до result,
-  задержкой подтверждения относительно конца слова, JS-кучей Worker через
-  DevTools и измерениями профиля. Задержки в мс, память в байтах. Сохраняются
-  агрегаты без речи и текста. Повтор режима для того же build обновляет отчёт.
+- **browser** extracts the verified archive into a temporary directory, serves it under a nested path and tests failure handling, raw gzip files and transparent decompression. After `ready`, it disables networking, repeats recognition on [FLEURS](../tests/fixtures/README.md) and runs 100 short sessions.
+- **profile** measures engine call times, session creation and cleanup counts, and linear memory size. Only this mode injects instrumentation through the test server. The public protocol stays unchanged.
+- **silence** feeds 400 seconds of silence at accelerated speed and checks for expected words after the pause. For profiling, run `node tests/browser.mjs --silence --profile`.
+- **soak** targets 7,200 seconds. Use `node tests/browser.mjs --soak --profile` to investigate latency. You can shorten development runs with `SECONDS_TO_TEST`. Release checks require the full duration. The source cycles through speech, pauses and noise on a monotonic clock. The queue includes every block due, including the block being processed. The test stops with an error above 32,000 queued samples. Missing samples are never replaced with silence.
 
-## Сравнение low_cpu
+JSON files in `reports/` record the environment, archive hash, queue, initialization and shutdown times, block latency from arrival and dispatch, word confirmation delay from word end, worker JS heap via DevTools and profiling metrics. Times use milliseconds and memory sizes use bytes. Aggregates exclude speech and transcripts. Repeating the same mode for a build updates its raw report. The [test journal](reports/README.md) preserves imported runs.
 
-Только для эксперимента соберите второй вариант с фиксированным low_cpu=1.
-Он записывается в dist/experiments/ с отдельным build и не меняет dist/current.
-Запускайте проверки последовательно на свободной машине.
+## Comparing low_cpu modes
+
+Build the experimental variant with a fixed `low_cpu=1`. It has its own build identifier in `dist/experiments/` and leaves `dist/current` unchanged. Run the tests sequentially on an idle machine.
 
 ```sh
 node scripts/build.mjs --low-cpu
@@ -106,23 +66,12 @@ node tests/browser.mjs --low-cpu
 node tests/browser.mjs --soak --low-cpu
 ```
 
-Для обоих режимов используется один WASM, одна запись и один порог отставания.
-В публичном API параметра low_cpu нет. Экспериментальная сборка исключена
-из проверки выпуска и из артефактов CI.
+Both modes use the same WASM module, recording and queue threshold. The public API does not expose `low_cpu`. Release checks and CI artifacts exclude the experimental version.
 
-## Условия выпуска
+## Release criteria
 
-Проверить P01–P13, браузерный стенд и двухчасовую сессию на ноутбуке уровня
-четырёхъядерного i5 восьмого поколения, 8 ГБ ОЗУ, встроенная графика. За два часа
-ожидается 115 200 000 отсчётов без потерь. Проверить график памяти по одинаковым
-интервалам, целостность ZIP и повторную сборку из исходного архива в пустом
-каталоге. Команда check:release сверяет отчёты с конкретным архивом. Аппаратную
-конфигурацию, тенденции потребления памяти и доступность исходников проверяют
-отдельно. CI готовит кандидата без автоматической публикации.
+Run P01–P13, browser tests and a two-hour session on a laptop comparable to a quad-core eighth-generation Core i5 with 8 GB of RAM and integrated graphics. Expect 115,200,000 samples with no loss. Compare memory across equivalent intervals, verify ZIP integrity and rebuild from the source archive in an empty directory.
 
-Публикуйте проверенный комплект под тегом v<build>. Разместите оба ZIP,
-их SHA-256 и отчёты вместе. Проверьте доступ без авторизации и повторно
-протестируйте полученный архив. Путь в SOURCE указывает на соседний
-архив worker-<build>-source.zip относительно каталога сборки.
-Контрольные суммы не удостоверяют автора.
-Выпущенные версии неизменяемы. Для отката переключите URL на предыдущий build.
+`npm run check:release` matches reports to a specific archive. Check hardware, memory trends and source availability separately. CI prepares a candidate without publishing it.
+
+Publish the verified package under tag `v<build>`. Keep both ZIPs, their SHA-256 files and reports together. Verify anonymous access and retest the downloaded package. The path in `SOURCE` points from the build directory to the adjacent `tinyasr-streaming-worker-<build>-source.zip`. Checksums alone cannot authenticate the publisher. Keep published builds immutable. To roll back, switch the URL to the previous build.

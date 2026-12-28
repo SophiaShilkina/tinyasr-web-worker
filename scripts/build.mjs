@@ -73,12 +73,13 @@ const resources = Object.entries(files).map(([path, data]) => {
 })
 for (const name of ['LICENSE', 'NOTICES']) files[name] = read(name)
 files['PROTOCOL.md'] = read('docs/PROTOCOL.md')
+files['PROTOCOL.ru.md'] = read('docs/PROTOCOL.ru.md')
 for (const name of ['docs', 'src', 'scripts', 'patches', 'tests', '.github']) {
     if (!existsSync(name)) continue
     for (const entry of readdirSync(name, {recursive: true, withFileTypes: true})) {
         if (!entry.isFile()) continue
         const path = (entry.parentPath + '/' + entry.name).replaceAll('\\', '/')
-        if (!/\.(ts|mjs|js|json|md|wav|patch|yml|html)$/.test(path)) continue
+        if (!/\.(ts|mjs|js|json|md|wav|patch|yml|html|svg)$/.test(path)) continue
         sourceFiles[path] = read(path)
     }
 }
@@ -95,6 +96,7 @@ for (const name of [
     'LICENSE',
     'NOTICES',
     'README.md',
+    'README.ru.md',
 ])
     sourceFiles[name] = read(name)
 const digest = sha256(

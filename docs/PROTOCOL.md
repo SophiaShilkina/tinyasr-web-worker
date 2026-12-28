@@ -1,10 +1,10 @@
-# Протокол Speech Worker v1
+# Speech Worker protocol v1
 
-Создайте `new Worker(url, { type: "module" })` с URL файла worker.js.
-Используйте сообщения postMessage. В одном экземпляре может быть одна активная
-сессия на русском языке. Новую сессию можно начать после finished.
+**English** · [Русский](PROTOCOL.ru.md)
 
-## Формат сообщений
+Create a module worker with `new Worker(url, { type: "module" })`, where `url` points to `worker.js`. Communicate through `postMessage`. Each instance supports one active Russian speech recognition session at a time. After `finished`, you can start another session.
+
+## Message types
 
 ```ts
 type Word = { text: string; start: number; end: number; join?: true }
@@ -27,79 +27,56 @@ type WorkerError =
   | "SESSION" | "BAD_STATE" | "BAD_AUDIO" | "GAP" | "ENGINE"
 ```
 
-Версия сообщений v, строковый идентификатор build из manifest.json и номер
-интерфейса движка engineApi независимы. Изменения, нарушающие совместимость
-полей или их смысла, требуют новой версии протокола. Известные команды
-игнорируют лишние поля. URL и параметры распознавания в командах не применяются.
+The message version `v`, the `build` identifier in `manifest.json` and the engine interface version `engineApi` are independent. Incompatible changes to fields or their meaning require a new protocol version. Known commands ignore extra fields, including URLs and recognition settings.
 
-## Порядок обмена
+## Message sequence
 
-| Вход | Что дождаться | Что делать дальше |
+| Send | Wait for | Next step |
 | --- | --- | --- |
-| init один раз с v=1 | ready после полной проверки ресурсов | start |
-| start | started с новой нулевой позицией | audio либо finish |
-| audio | один result, даже если новых слов нет | следующий audio либо finish |
-| finish, в том числе без звука | финальный result, затем finished после очистки | start либо terminate() |
+| `init` once with `v: 1` | `ready` after resource validation | `start` |
+| `start` | `started` with the position reset to zero | `audio` or `finish` |
+| `audio` | One `result`, even when there are no new words | Next `audio` or `finish` |
+| `finish`, even for an empty session | Final `result`, then `finished` after cleanup | `start` or `terminate()` |
 
-Установите единый слушатель до init. Не отправляйте команды во время загрузки,
-запуска или завершения. Одновременно в обработке только один блок. Браузер может
-отложить доставку следующего до окончания синхронного вызова. Состояние проверяется
-при получении. Очередью у источника управляет вызывающая сторона. Во время пауз
-продолжайте передавать звук. Автоматического завершения по тишине нет.
+Register one listener before sending `init`. Wait for loading, startup and shutdown to complete before sending another command. Keep only one block in flight. The browser may defer message delivery until a synchronous call returns. The worker checks its state when it receives the command.
 
-## Звук и позиция
+Your application manages the input queue. Keep sending audio during pauses. Silence does not end a session.
 
-Моно, 16 000 отсчётов в секунду, от 1 до 640 конечных значений в [−1, 1].
-Не отправляйте WAV, кодеки или целые числа. Нужен отдельный обычный ArrayBuffer
-строго по размеру Float32Array, byteOffset = 0. Передайте буфер во втором
-аргументе postMessage, сохранив длину до передачи. Буфер отправителю не возвращается.
-За подготовку частоты и каналов отвечает источник.
+## Audio and position
 
-offset — позиция первого отсчёта блока от начала сессии. Изначально 0, затем
-строго последнее значение processed. Оба счётчика и сумма offset + длина должны
-быть безопасными неотрицательными целыми. Полный блок содержит 640 отсчётов
-(40 мс), короткий принимается как есть. Нулевые значения допустимы.
-Для длин 640, 640, 173 позиции в ответах равны 640, 1280, 1453. Оба сообщения
-завершения сохраняют 1453. После следующего started снова начинайте с нуля.
+Send mono PCM at 16,000 samples per second. Each block must contain 1–640 finite floating-point values in [−1, 1]. Decode WAV or other encoded audio first. Integer arrays are unsupported.
 
-## Как обновлять текст
+Use a dedicated, ordinary `ArrayBuffer` that exactly fits the `Float32Array`, with `byteOffset = 0`. Save the length before transferring the buffer in the second argument to `postMessage`. The worker does not return the buffer. The source handles resampling and channel conversion.
 
-- processed считает принятые отсчёты. Время последнего слова может отставать.
-- Каждая группа в commits содержит только новые подтверждённые слова одной
-  группы движка. Добавляйте по порядку один раз. Сохраняйте границы и повторы.
-  Нет новых подтверждений — пустой массив. Группа не обязана быть предложением.
-- Каждый draft полностью заменяет прошлый. Пустой массив очищает черновик.
-  Если движок не выдал событий, воркер повторит текущий черновик.
-  Финальный draft всегда пуст. Не переносите старый черновик в подтверждения.
-- text непустой, сохраняет регистр и пунктуацию. Время start и end дано в секундах
-  с начала сессии, 0 ≤ start ≤ end. Не сортируйте по меткам. При join=true
-  пропустите пробел перед словом, иначе разделяйте соседние слова пробелом.
+`offset` is the index of the first sample in the block relative to the session start. Begin at zero and use the previous `processed` value for every subsequent block. Both counters and `offset + length` must be nonnegative safe integers.
 
-Например, черновик «мак» может смениться на «маяк» и остаться таким при пустом
-ответе движка. Затем в одном result появится подтверждение «Маяк.» и новый
-черновик «Окна». В следующий result «Маяк.» повторно не попадёт.
+A full block contains 640 samples (40 ms). Short blocks are accepted without padding. Zero-valued samples are valid. For block lengths of 640, 640 and 173, the resulting positions are 640, 1280 and 1453. Both final messages retain 1453. Reset the position to zero after the next `started`.
 
-## Ошибки
+## Updating the transcript
 
-| code | Причина |
+- `processed` counts accepted samples. The last recognized word may end earlier.
+- Each group in `commits` contains newly confirmed words from one engine group. Append each group once, in order, preserving boundaries and repetitions. A group can span part of a sentence. An empty array means no new confirmations.
+- Replace the entire previous draft with `draft`. An empty array clears it. If the engine emits no events, the worker repeats the current draft. The final draft is always empty. Never promote an earlier draft to confirmed text yourself.
+- `text` is nonempty and preserves case and punctuation. The timestamps `start` and `end` are seconds from the session start, with 0 ≤ start ≤ end. Preserve delivery order even when timestamps overlap. Insert a space between adjacent words unless the next word has `join: true`.
+
+For example, the draft “мак” may change to “маяк” and persist when the engine emits no events. A later result may confirm “Маяк.” and introduce the draft “Окна”. The next result will omit the previously confirmed “Маяк.”.
+
+## Errors
+
+| Code | Cause |
 | --- | --- |
-| UNSUPPORTED | Недоступна необходимая возможность браузера |
-| ASSET | Не получен ресурс, истёк срок загрузки, ошибка gzip, размера или хеша |
-| INCOMPATIBLE | Нет v=1, несовместимы сборка, API, экспорты, язык модели или тип события |
-| MODEL | Движок не загрузил модель |
-| SESSION | Не создана корректная русская сессия |
-| BAD_STATE | Известная команда недопустима сейчас |
-| BAD_AUDIO | Неверны тип, размер, значения PCM или форма счётчика |
-| GAP | Корректная позиция повторяет или пропускает звук |
-| ENGINE | Ошибка памяти, исполнения, разбора ответа или структуры слова |
+| `UNSUPPORTED` | A required browser feature is unavailable. |
+| `ASSET` | A resource failed to load, timed out or failed gzip, size or hash validation. |
+| `INCOMPATIBLE` | Missing version 1 or incompatible build, API, exports, model language or event type. |
+| `MODEL` | The engine could not load the model. |
+| `SESSION` | The engine could not create a valid Russian session. |
+| `BAD_STATE` | A known command is invalid in the current state. |
+| `BAD_AUDIO` | Invalid PCM type, length, values or counter format. |
+| `GAP` | A valid position skips or repeats samples. |
+| `ENGINE` | Memory, execution, response parsing or word structure error. |
 
-При ошибке приходит один error со stage по имени команды. Проверки идут от типа
-и состояния к форме данных, непрерывности и вызову движка. Например, после
-640 отсчётов блок с offset=1280 даёт `{"type":"error","code":"GAP","stage":"audio"}`.
-После ошибки других ответов нет. При сбое очистки уже полученный финальный
-result остаётся действителен, затем вместо finished придёт error.
+A failure produces one `error` message whose `stage` identifies the command. Validation proceeds from command type and state to data format, continuity and engine execution. For example, after 640 samples, a block with `offset: 1280` produces `{"type":"error","code":"GAP","stage":"audio"}`.
 
-Неизвестная команда или недоступный канал ответа приводят к событию error
-самого Worker. Обрабатывайте также messageerror и таймаут ожидания. При сбое
-создайте новый экземпляр. Принудительный terminate() до finished может потерять
-последние слова. После штатного finished модель доступна без сети.
+No further replies follow an error. If cleanup fails, the final result already delivered remains valid and `error` replaces `finished`.
+
+An unknown command or an unavailable reply channel triggers the Worker's own `error` event. Handle `messageerror` and response timeouts as well. Create a new instance after a failure. Calling `terminate()` before `finished` can lose the last words. After normal completion the model remains available offline.
