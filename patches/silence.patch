@@ -1,0 +1,23 @@
+diff --git a/src/session.rs b/src/session.rs
+--- a/src/session.rs
++++ b/src/session.rs
+@@ -617,6 +617,19 @@
+         {
+             self.redecode(false);
+         }
++        // Deekin: discard only settled, unvoiced history in an idle session.
++        // Keep 30 seconds for the largest EOU window and batch the shifts.
++        // aud0 is absolute, so stream tokens and word times need no rebasing.
++        if !self.spoke && self.open.is_empty() && !self.full_dirty
++            && self.quiet >= 40 * SR / FR && self.pos - self.aud0 >= 40 * SR
++        {
++            let drop_samples = self.pos - self.aud0 - 30 * SR;
++            let frames = (drop_samples / FR) as usize;
++            self.aud.drain(..frames * FR as usize);
++            self.vf.drain(..frames);
++            self.aud0 += frames as i64 * FR;
++            self.open0 = self.open0.max(self.aud0);
++        }
+         self.display();
+     }
+ }

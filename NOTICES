@@ -1,0 +1,41 @@
+Deekin speech worker — GPL-3.0-or-later. See LICENSE.
+The TypeScript wrapper, tests, build tooling and silence patch are Deekin changes.
+TinyASR by dkaraush and contributors, including model files: GPL-3.0-or-later.
+https://github.com/dkaraush/tinyasr/tree/39021c5372df3d311c9968583c60331e03ab097b
+Modified by Deekin on 2026-12-27: patches/silence.patch bounds settled silence
+in src/session.rs without resetting the audio timeline. The public ABI is unchanged.
+Source files retain upstream notices. The corresponding source archive includes
+the original engine, model materials, lock files and reproducible build scripts.
+
+From upstream models/ (SHA-256 of compressed inputs):
+en-ru-uk.tzf.gz 5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53
+silero_vad.onnx.gz 4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13
+Uncompressed hashes are recorded in manifest.json.
+Primary training corpus cited by TinyASR: YODAS v3, ESPnet (CC BY 3.0).
+https://huggingface.co/datasets/espnet/yodas3 (see per-source attributions).
+Silero VAD: https://github.com/snakers4/silero-vad
+
+Development only: TypeScript (Apache-2.0), esbuild (MIT), playwright-core
+(Apache-2.0). FLEURS fixtures (CC BY 4.0) are in the source archive only,
+with attribution in tests/fixtures/README.md.
+MIT License
+
+Copyright (c) 2020-present Silero Team
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

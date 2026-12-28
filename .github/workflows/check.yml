@@ -1,0 +1,41 @@
+name: Check worker
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install pinned Rust toolchain
+        run: rustup show active-toolchain
+      - name: Build, typecheck and test
+        run: npm run release
+      - name: Prepare local HTTPS endpoint
+        run: openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 1 -subj '/CN=localhost' -keyout .work/test.key -out .work/test.crt
+      - name: Browser acceptance
+        run: |
+          node node_modules/playwright-core/cli.js install --with-deps chromium
+          npm run browser
+          node tests/browser.mjs --profile
+      - name: Preserve candidate and test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: worker-candidate
+          if-no-files-found: warn
+          path: |
+            dist/*.zip
+            dist/*.sha256
+            reports/*.json
