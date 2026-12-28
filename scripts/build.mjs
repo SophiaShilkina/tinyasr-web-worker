@@ -108,10 +108,10 @@ const digest = sha256(
 const experimental = process.argv.includes('--low-cpu')
 const destination = experimental ? 'dist/experiments/' : 'dist/'
 const build = pkg.version + '-' + digest.slice(0, 12) + (experimental ? '-lowcpu1' : '')
-const sourceName = 'worker-' + build + '-source.zip'
+const sourceName = 'tinyasr-streaming-worker-' + build + '-source.zip'
 const source = experimental
     ? '../' + sourceName
-    : 'https://github.com/DeekinDnD/worker/releases/download/v' + build + '/' + sourceName
+    : 'https://github.com/DeekinDnD/tinyasr-streaming-worker/releases/download/v' + build + '/' + sourceName
 const manifest = {
     build,
     lowCpu: experimental ? 1 : 0,
@@ -156,7 +156,7 @@ mkdirSync(dir + '/models', {recursive: true})
 for (const [file, bytes] of Object.entries(files)) writeFileSync(dir + '/' + file, bytes)
 archive(sourceName, sourceFiles, destination)
 archive(
-    'worker-' + build + '.zip',
+    'tinyasr-streaming-worker-' + build + '.zip',
     Object.fromEntries(Object.entries(files).map(([k, v]) => [build + '/' + k, v])),
     destination,
 )

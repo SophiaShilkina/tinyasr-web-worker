@@ -5,7 +5,7 @@ diff --git a/src/session.rs b/src/session.rs
          {
              self.redecode(false);
          }
-+        // Deekin: discard only settled, unvoiced history in an idle session.
++        // Discard only settled, unvoiced history in an idle session.
 +        // Keep 30 seconds for the largest EOU window and batch the shifts.
 +        // aud0 is absolute, so stream tokens and word times need no rebasing.
 +        if !self.spoke && self.open.is_empty() && !self.full_dirty

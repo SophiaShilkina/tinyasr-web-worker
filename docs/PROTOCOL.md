@@ -1,4 +1,4 @@
-# Протокол Deekin Worker v1
+# Протокол Speech Worker v1
 
 Создайте `new Worker(url, { type: "module" })` с URL файла worker.js.
 Используйте сообщения postMessage. В одном экземпляре может быть одна активная

@@ -1,8 +1,8 @@
-Deekin speech worker — GPL-3.0-or-later. See LICENSE.
-The TypeScript wrapper, tests, build tooling and silence patch are Deekin changes.
+Speech Worker — GPL-3.0-or-later. See LICENSE.
+The TypeScript wrapper, tests, build tooling and silence patch are local modifications.
 TinyASR by dkaraush and contributors, including model files: GPL-3.0-or-later.
 https://github.com/dkaraush/tinyasr/tree/39021c5372df3d311c9968583c60331e03ab097b
-Modified by Deekin on 2026-12-27: patches/silence.patch bounds settled silence
+Modified by Sophia Shilkina on 2026-12-27: patches/silence.patch bounds settled silence
 in src/session.rs without resetting the audio timeline. The public ABI is unchanged.
 Source files retain upstream notices. The corresponding source archive includes
 the original engine, model materials, lock files and reproducible build scripts.
