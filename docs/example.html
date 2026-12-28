@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>Распознавание речи</title>
+<input type="file" accept=".wav">
+<p><span id="text"></span><em id="draft"></em></p>
+
+<script type="module">
+    import {recognize} from './recognize.js'
+
+    const input = document.querySelector('input')
+    const text = document.querySelector('#text')
+    const draft = document.querySelector('#draft')
+
+    function* blocks(pcm) {
+        for (let i = 0; i < pcm.length; i += 640) {
+            yield pcm.slice(i, i + 640)
+        }
+    }
+
+    function append(line, words) {
+        for (const word of words) {
+            if (line && !word.join) line += ' '
+            line += word.text
+        }
+        return line
+    }
+
+    input.onchange = async () => {
+        const file = input.files[0]
+        if (!file) return
+        input.disabled = true
+        text.textContent = ''
+        draft.textContent = 'Загрузка…'
+        try {
+            const context = new OfflineAudioContext(1, 1, 16000)
+            const audio = await context.decodeAudioData(await file.arrayBuffer())
+            if (audio.numberOfChannels !== 1) throw Error('Выберите монофонический WAV')
+            const pcm = audio.getChannelData(0)
+
+            await recognize('./speech/worker.js', blocks(pcm), (commits, preview) => {
+                const confirmed = append(text.textContent, commits.flat())
+                text.textContent = confirmed
+                draft.textContent = append(confirmed, preview).slice(confirmed.length)
+            })
+        } catch (error) {
+            draft.textContent = 'Ошибка — ' + error.message
+        } finally {
+            input.disabled = false
+        }
+    }
+</script>
+</html>

@@ -71,8 +71,9 @@ const resources = Object.entries(files).map(([path, data]) => {
     const decoded = path.endsWith('.gz') ? gunzipSync(data) : data
     return {path, size: decoded.length, sha256: sha256(decoded)}
 })
-for (const name of ['LICENSE', 'NOTICES', 'PROTOCOL.md']) files[name] = read(name)
-for (const name of ['src', 'scripts', 'patches', 'tests', '.github']) {
+for (const name of ['LICENSE', 'NOTICES']) files[name] = read(name)
+files['PROTOCOL.md'] = read('docs/PROTOCOL.md')
+for (const name of ['docs', 'src', 'scripts', 'patches', 'tests', '.github']) {
     if (!existsSync(name)) continue
     for (const entry of readdirSync(name, {recursive: true, withFileTypes: true})) {
         if (!entry.isFile()) continue
@@ -94,7 +95,6 @@ for (const name of [
     'LICENSE',
     'NOTICES',
     'README.md',
-    'PROTOCOL.md',
 ])
     sourceFiles[name] = read(name)
 const digest = sha256(
